@@ -1,70 +1,85 @@
 # SignMyIPA
 
-<div align="center">
-  <img src="SignMyIPA.app/Contents/Resources/AppIcon.icns" width="128" alt="SignMyIPA" />
-</div>
-
 ## Overview
 
-**SignMyIPA** is a native macOS utility that streamlines the process of signing and repackaging iOS `.ipa` files. Built for developers and power users who need to sideload apps outside the App Store ecosystem, it provides identity injection, provisioning profile binding, and certificate management — all from a single drag-and-drop interface.
+**SignMyIPA** is a native macOS utility for signing and repackaging iOS `.ipa` files. It handles the full code-signing pipeline for developers, security researchers, and power users who need to sideload apps outside the App Store ecosystem — whether for testing, enterprise distribution, or preserving legacy applications whose certificates have expired.
+
+## Why IPA Signing Matters
+
+Every iOS application must carry a valid cryptographic signature before the operating system will execute it. This is enforced at the kernel level by Apple's **AMFI** (Apple Mobile File Integrity). Without a valid signature chain — binary → certificate → provisioning profile → device UDID — iOS refuses to install or launch the app. SignMyIPA automates the entire binding process, eliminating the manual `codesign`/`zip`/`verify` loop that developers normally endure.
 
 ## What It Does
 
-IPA signing is the cryptographic binding step that makes iOS trust an application binary. Without valid signing, an `.ipa` file is rejected by iOS on install. SignMyIPA automates the full pipeline:
+| Step | Description |
+|------|-------------|
+| **Certificate Injection** | Embeds `.p12` developer or enterprise signing certificates into the IPA's `_CodeSignature` bundle |
+| **Provisioning Binding** | Attaches `.mobileprovision` profiles matched to the signing identity, ensuring device UDID coverage |
+| **Entitlement Handling** | Preserves, strips, or rewrites `entitlements.plist` during re-sign — critical for capabilities like push notifications, HealthKit, and iCloud |
+| **Bundle Structure Validation** | Verifies `Info.plist` integrity, checks binary architecture (arm64/arm64e), and validates `Frameworks/` nested bundle signing |
+| **Drag-and-Drop Interface** | Native macOS UI — drop an unsigned `.ipa`, pick your cert, get a signed output |
 
-- **Identity Injection** — embeds developer or enterprise certificates into the IPA bundle
-- **Provisioning Binding** — attaches `.mobileprovision` profiles to match signing identity
-- **Entitlement Patching** — rewrites or preserves entitlements during re-sign
-- **Bundle Validation** — checks signature integrity and bundle structure before delivery
+## Technical Workflow
 
-## Use Cases
+```
+┌─────────────────┐
+│  Input .ipa      │  Unsigned or expired-signature IPA
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Unzip + Parse   │  Extract Payload/, read Info.plist & entitlements
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Identity Load   │  Parse .p12 certificate chain, validate against keychain
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Profile Match   │  Cross-reference .mobileprovision → cert → device set
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Code Sign       │  Run codesign --deep --force on app binary + all frameworks
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Repack + Verify │  Re-zip as .ipa, run codesign --verify --deep
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│  Output .ipa     │  Signed, installable via Finder/AltStore/Xcode/Configurator
+└─────────────────┘
+```
 
-| Scenario | Description |
-|----------|-------------|
-| **Sideloading** | Sign apps for personal device deployment via AltStore, SideStore, or Xcode |
-| **Enterprise Distribution** | Re-sign in-house builds with corporate certificates |
-| **Testing** | Rapidly iterate on test builds without Xcode overhead |
-| **Legacy App Preservation** | Re-sign older IPAs that have expired certificates |
+## Supported Certificates
 
-## Platform
+- **Apple Development** — for personal device sideloading (7-day expiry without paid account)
+- **Apple Distribution** — for App Store submission
+- **Enterprise (In-House)** — for internal corporate distribution without App Store
+- **Ad-Hoc** — for limited device-set testing distributions
 
-- **OS:** macOS (native `.app` bundle)
-- **Architecture:** Universal Binary
-- **Minimum Version:** macOS 12.0+
+## Platform Requirements
+
+| Component | Minimum |
+|-----------|---------|
+| **macOS** | 12.0 (Monterey) or later |
+| **Architecture** | Apple Silicon (arm64) + Intel (x86_64) Universal Binary |
+| **Xcode** | Not required — uses system `codesign` and Security framework |
+| **Keychain** | Certificates must be installed in login keychain |
 
 ## Installation
 
-1. Download the latest `.app` bundle from [Releases](https://github.com/timurabi3/signmyipa/releases)
-2. Move `SignMyIPA.app` to `/Applications`
-3. Right-click → **Open** (first launch requires Gatekeeper bypass for unsigned dev tools)
-
 ```bash
-# Or via terminal
+# Download the .app bundle, then:
 xattr -cr /Applications/SignMyIPA.app
 open /Applications/SignMyIPA.app
 ```
 
-## How It Works
-
-```
-┌──────────────┐     ┌─────────────────┐     ┌──────────────────┐
-│  Input .ipa  │ ──▶ │  SignMyIPA.app  │ ──▶ │  Signed .ipa     │
-│  (unsigned)  │     │                 │     │  (installable)   │
-└──────────────┘     │ • Cert parsing  │     └──────────────────┘
-                     │ • Prov profile  │
-                     │ • Entitlements  │
-                     │ • Code sign     │
-                     └─────────────────┘
-```
+First launch requires the `xattr -cr` Gatekeeper bypass — this is standard for unsigned developer tools.
 
 ## Security Note
 
-This tool is intended for legitimate development, testing, and enterprise distribution workflows. Signing an IPA with a valid certificate binds your Apple Developer identity to that binary — use responsibly.
+SignMyIPA runs entirely on-device. No network calls. No telemetry. No third-party services. Your certificates and provisioning profiles never leave your machine. Signing an IPA with your certificate cryptographically binds your Apple Developer identity to that binary — only sign IPAs you trust and have the right to distribute.
 
 ## License
 
 Proprietary. All rights reserved.
-
----
-
-*Built for the macOS toolchain ecosystem.*
