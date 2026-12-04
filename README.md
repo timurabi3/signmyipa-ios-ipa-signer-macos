@@ -4,7 +4,13 @@
 
 ## Overview
 
-<img width="541" height="631" alt="image" src="https://github.com/user-attachments/assets/955cf650-a508-4073-b3de-784feb931f0e" />
+<p align="center">
+  <img src="assets/hero-macbook.jpg" alt="SignMyIPA, a native macOS IPA signer, open on a MacBook Air with an iPhone connected over USB-C" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/app-window.jpg" alt="SignMyIPA window: drop an IPA, pick a .p12 certificate and a .mobileprovision profile, then Sign IPA" width="420">
+</p>
 
 
 **SignMyIPA** is a native macOS utility for signing and repackaging iOS `.ipa` files. It handles the full code-signing pipeline for developers, security researchers, and power users who need to sideload apps outside the App Store ecosystem — whether for testing, enterprise distribution, or preserving legacy applications whose certificates have expired.
