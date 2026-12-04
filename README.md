@@ -1,4 +1,6 @@
-# SignMyIPA
+# SignMyIPA — IPA Signer for macOS
+
+**Re-sign iOS `.ipa` files on your Mac with your own `.p12` certificate and `.mobileprovision` — drag, drop, signed.**
 
 ## Overview
 
@@ -65,14 +67,15 @@ Every iOS application must carry a valid cryptographic signature before the oper
 | Component | Minimum |
 |-----------|---------|
 | **macOS** | 12.0 (Monterey) or later |
-| **Architecture** | Apple Silicon (arm64) + Intel (x86_64) Universal Binary |
+| **Architecture** | Apple Silicon (arm64) |
 | **Xcode** | Not required — uses system `codesign` and Security framework |
 | **Keychain** | Certificates must be installed in login keychain |
 
 ## Installation
 
 ```bash
-# Download the .app bundle, then:
+git clone https://github.com/timurabi3/signmyipa-ios-ipa-signer-macos.git   # or Code → Download ZIP
+cp -R signmyipa-ios-ipa-signer-macos/SignMyIPA.app /Applications/
 xattr -cr /Applications/SignMyIPA.app
 open /Applications/SignMyIPA.app
 ```
