@@ -81,9 +81,11 @@ Every iOS application must carry a valid cryptographic signature before the oper
 
 ### One-line install (macOS)
 
-Downloads `SignMyIPA.app` into `/Applications`, clears Gatekeeper quarantine, and launches it:
-
 ```bash
+# Homebrew
+brew install --cask timurabi3/tap/signmyipa
+
+# Or curl (no Homebrew required)
 curl -fsSL https://raw.githubusercontent.com/timurabi3/signmyipa-ios-ipa-signer-macos/main/install.sh | bash
 ```
 
