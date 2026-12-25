@@ -79,14 +79,29 @@ Every iOS application must carry a valid cryptographic signature before the oper
 
 ## Installation
 
+### One-line install (macOS)
+
+Downloads `SignMyIPA.app` into `/Applications`, clears Gatekeeper quarantine, and launches it:
+
 ```bash
-git clone https://github.com/timurabi3/signmyipa-ios-ipa-signer-macos.git   # or Code → Download ZIP
+curl -fsSL https://raw.githubusercontent.com/timurabi3/signmyipa-ios-ipa-signer-macos/main/install.sh | bash
+```
+
+Or download [`SignMyIPA-macOS.zip`](https://github.com/timurabi3/signmyipa-ios-ipa-signer-macos/releases/latest/download/SignMyIPA-macOS.zip) directly from [Releases](https://github.com/timurabi3/signmyipa-ios-ipa-signer-macos/releases/latest).
+
+<details>
+<summary><b>Manual git clone</b></summary>
+
+```bash
+git clone https://github.com/timurabi3/signmyipa-ios-ipa-signer-macos.git
 cp -R signmyipa-ios-ipa-signer-macos/SignMyIPA.app /Applications/
 xattr -cr /Applications/SignMyIPA.app
 open /Applications/SignMyIPA.app
 ```
 
-First launch requires the `xattr -cr` Gatekeeper bypass — this is standard for unsigned developer tools.
+</details>
+
+First launch requires the `xattr -cr` Gatekeeper bypass — handled automatically by the one-liner above.
 
 ## Security Note
 
